@@ -1,4 +1,7 @@
 # ❤️ Heart Disease Prediction — ML Deployment Project
+Name : Manthan Ugale
+Reg NO: 23BAI10515
+Application Number :IN26009794
 
 > A production-ready machine learning application that predicts cardiovascular disease risk from clinical parameters, deployed as a REST API using Flask on Render.
 
