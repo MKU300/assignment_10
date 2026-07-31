@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Heart Disease Predictor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #e63946;
+      --dark:   #1a1a2e;
+      --card:   #16213e;
+      --border: #0f3460;
+      --accent: #e63946;
+      --text:   #e2e8f0;
+      --muted:  #94a3b8;
+      --green:  #22c55e;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header .pulse {
+      font-size: 3rem;
+      animation: beat 1.2s ease infinite;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.15); }
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      max-width: 760px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    label span { font-size: 0.78rem; }
+
+    input, select {
+      background: var(--dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover    { opacity: 0.9; }
+    .btn:active   { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #result {
+      display: none;
+      text-align: center;
+      padding: 1.75rem;
+    }
+
+    #result.show { display: block; }
+
+    .result-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+
+    #result h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .badge.high     { background: #fee2e2; color: #991b1b; }
+    .badge.moderate { background: #fef3c7; color: #92400e; }
+    .badge.low      { background: #dcfce7; color: #166534; }
+
+    .confidence {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 0.6rem;
+    }
+
+    .error { color: #f87171; background: #1e0a0a;
+             border: 1px solid #7f1d1d; border-radius: 8px;
+             padding: 0.75rem 1rem; margin-top: 1rem;
+             font-size: 0.88rem; }
+
+    .api-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: #7ee787;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="pulse">❤️</div>
+  <h1>Heart Disease Predictor</h1>
+  <p>Enter patient clinical parameters to assess cardiovascular risk</p>
+</header>
+
+<div class="card">
+  <h2>Patient Clinical Parameters</h2>
+  <div class="grid" id="form-grid">
+
+    <label>Age (years)
+      <input type="number" id="age" placeholder="e.g. 63" min="1" max="120"/>
+    </label>
+
+    <label>Sex
+      <select id="sex">
+        <option value="">Select</option>
+        <option value="1">Male (1)</option>
+        <option value="0">Female (0)</option>
+      </select>
+    </label>
+
+    <label>Chest Pain Type
+      <select id="cp">
+        <option value="">Select</option>
+        <option value="0">Typical Angina (0)</option>
+        <option value="1">Atypical Angina (1)</option>
+        <option value="2">Non-anginal Pain (2)</option>
+        <option value="3">Asymptomatic (3)</option>
+      </select>
+    </label>
+
+    <label>Resting BP (mm Hg)
+      <input type="number" id="trestbps" placeholder="e.g. 145"/>
+    </label>
+
+    <label>Cholesterol (mg/dl)
+      <input type="number" id="chol" placeholder="e.g. 233"/>
+    </label>
+
+    <label>Fasting Blood Sugar > 120
+      <select id="fbs">
+        <option value="">Select</option>
+        <option value="1">Yes (1)</option>
+        <option value="0">No (0)</option>
+      </select>
+    </label>
+
+    <label>Resting ECG Results
+      <select id="restecg">
+        <option value="">Select</option>
+        <option value="0">Normal (0)</option>
+        <option value="1">ST-T Abnormality (1)</option>
+        <option value="2">LV Hypertrophy (2)</option>
+      </select>
+    </label>
+
+    <label>Max Heart Rate
+      <input type="number" id="thalach" placeholder="e.g. 150"/>
+    </label>
+
+    <label>Exercise Induced Angina
+      <select id="exang">
+        <option value="">Select</option>
+        <option value="1">Yes (1)</option>
+        <option value="0">No (0)</option>
+      </select>
+    </label>
+
+    <label>ST Depression (oldpeak)
+      <input type="number" step="0.1" id="oldpeak" placeholder="e.g. 2.3"/>
+    </label>
+
+    <label>Slope of ST Segment
+      <select id="slope">
+        <option value="">Select</option>
+        <option value="0">Upsloping (0)</option>
+        <option value="1">Flat (1)</option>
+        <option value="2">Downsloping (2)</option>
+      </select>
+    </label>
+
+    <label>Major Vessels (ca)
+      <select id="ca">
+        <option value="">Select</option>
+        <option value="0">0</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+      </select>
+    </label>
+
+    <label>Thalassemia (thal)
+      <select id="thal">
+        <option value="">Select</option>
+        <option value="0">Normal (0)</option>
+        <option value="1">Fixed Defect (1)</option>
+        <option value="2">Reversible Defect (2)</option>
+        <option value="3">Unknown (3)</option>
+      </select>
+    </label>
+
+  </div>
+
+  <button class="btn" id="predictBtn" onclick="predict()">Predict Heart Disease Risk</button>
+</div>
+
+<!-- Result Card -->
+<div class="card" id="result">
+  <div class="result-icon" id="resultIcon"></div>
+  <h3 id="resultText"></h3>
+  <div class="badge" id="riskBadge"></div>
+  <p class="confidence" id="confidenceText"></p>
+</div>
+
+<!-- API Reference Card -->
+<div class="card">
+  <h2>API Reference — POST /predict</h2>
+  <div class="api-box">POST /predict
+Content-Type: application/json
+
+{
+  "age": 63, "sex": 1, "cp": 3, "trestbps": 145,
+  "chol": 233, "fbs": 1, "restecg": 0, "thalach": 150,
+  "exang": 0, "oldpeak": 2.3, "slope": 0, "ca": 0, "thal": 1
+}
+
+// Response
+{
+  "prediction": "Heart Disease Detected",
+  "confidence": 0.87,
+  "risk_level": "High",
+  "raw_prediction": 1
+}</div>
+</div>
+
+<footer>Heart Disease Prediction API &mdash; Random Forest Classifier &mdash; Accuracy: 85.25%</footer>
+
+<script>
+  const fields = ["age","sex","cp","trestbps","chol","fbs","restecg",
+                  "thalach","exang","oldpeak","slope","ca","thal"];
+
+  async function predict() {
+    const btn = document.getElementById("predictBtn");
+    const result = document.getElementById("result");
+    result.classList.remove("show");
+
+    // Collect values
+    const payload = {};
+    for (const f of fields) {
+      const val = document.getElementById(f).value;
+      if (val === "" || val === null) {
+        alert(`Please fill in: ${f}`);
+        return;
+      }
+      payload[f] = parseFloat(val);
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Analyzing...";
+
+    try {
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.error) {
+        alert("Error: " + data.error);
+        return;
+      }
+
+      const isDisease = data.raw_prediction === 1;
+      document.getElementById("resultIcon").textContent = isDisease ? "⚠️" : "✅";
+      document.getElementById("resultText").textContent = data.prediction;
+      document.getElementById("resultText").style.color = isDisease ? "#ef4444" : "#22c55e";
+
+      const badge = document.getElementById("riskBadge");
+      badge.textContent = `Risk Level: ${data.risk_level}`;
+      badge.className = "badge " + data.risk_level.toLowerCase();
+
+      document.getElementById("confidenceText").textContent =
+        `Model confidence: ${(data.confidence * 100).toFixed(1)}%`;
+
+      result.classList.add("show");
+    } catch (e) {
+      alert("Request failed: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Predict Heart Disease Risk";
+    }
+  }
+</script>
+</body>
+</html>
