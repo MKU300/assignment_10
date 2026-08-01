@@ -11,7 +11,7 @@ Application Number :IN26009794
 
 **Deployed URL:** `https://assignment-10-d4l3.onrender.com`
 
-> ⚠️ Replace the URL above with your actual Render deployment link after deploying.
+
 
 ---
 
@@ -197,4 +197,4 @@ This project highlights the critical role of **MLOps** in modern machine learnin
 ## 👨‍💻 Author
 
 **Manthan** — B.Tech AI/ML, VIT Bhopal University  
-GitHub: [@YOUR_USERNAME](https://github.com/YOUR_USERNAME)
+
