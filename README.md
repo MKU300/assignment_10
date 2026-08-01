@@ -9,7 +9,7 @@ Application Number :IN26009794
 
 ## 🔗 Live Deployment
 
-**Deployed URL:** `https://heartdisease-api.onrender.com`
+**Deployed URL:** `https://assignment-10-d4l3.onrender.com`
 
 > ⚠️ Replace the URL above with your actual Render deployment link after deploying.
 
